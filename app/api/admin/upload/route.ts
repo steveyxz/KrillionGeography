@@ -3,7 +3,7 @@ import path from "node:path";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { hasAdminCredentials } from "@/lib/adminAuth";
-import { parseQuestionSet } from "@/lib/questionSets";
+import { parseQuestionSet, serializeQuestionSet } from "@/lib/questionSets";
 
 export const runtime = "nodejs";
 
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
 
     await writeFile(
       path.join(process.cwd(), "resources", `${id}.json`),
-      JSON.stringify(questionSet, null, 2),
+      JSON.stringify(serializeQuestionSet(questionSet), null, 2),
       "utf8",
     );
     revalidateTag("question-sets");

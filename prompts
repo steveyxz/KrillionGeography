@@ -1,0 +1,18 @@
+- Cities within X km of city Y
+- Cities with population between X and Y
+- Cities with a name matching another particular predicate (which would take in a string name)
+- Cities with in a state name matching another particular predicate (which would take in a string name)
+- Cities in country name matching another particular predicate (which would take in a string name)
+- Cities with a 3 digit area code
+- Cities in a timezone matching another particular predicate (which would take in a string name)
+- Cities with an elevation between X and Y
+- Countries with a particular boolean predicate
+- Countries neighbouring between X and Y countries
+- Countries with at least one currency whose name matches a particular predicate (which would take in a string name)
+- Countries with a capital that matches a particular predicate (which would take in the city data structure)
+- Countries with a size between X and Y
+- Countries with at least one language whose name matches a particular predicate (which would take in a string name)
+- Countries with a population between X and Y
+- Countries with an ISO shorthand matching a particular predicate (which would take in a string name)
+- Countries in a timezone matching another particular predicate (which would take in a string name)
+- Countries with at least one city with an elevation between X and Y

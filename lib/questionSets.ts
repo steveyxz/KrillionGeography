@@ -4,16 +4,26 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
 import {
-  rarityPoints,
+  rarityCategories,
+  rarityPointsByIndex,
   type Answer,
   type Prompt,
-  type RarityCategory,
 } from "@/lib/sets";
 
 const resourcesDirectory = path.join(process.cwd(), "resources");
 
-function isRarityCategory(value: unknown): value is RarityCategory {
-  return typeof value === "string" && value in rarityPoints;
+type StoredPrompt = {
+  question: string;
+  answers: Record<string, number>;
+};
+
+function isRarityIndex(value: unknown): value is 0 | 1 | 2 | 3 | 4 {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value < rarityCategories.length
+  );
 }
 
 function parseQuestionSet(value: unknown, source: string): Prompt[] {
@@ -26,32 +36,34 @@ function parseQuestionSet(value: unknown, source: string): Prompt[] {
       !prompt ||
       typeof prompt !== "object" ||
       typeof (prompt as Prompt).question !== "string" ||
-      !Array.isArray((prompt as Prompt).answers) ||
-      (prompt as Prompt).answers.length === 0
+      typeof (prompt as Prompt).answers !== "object" ||
+      (prompt as Prompt).answers === null ||
+      Array.isArray((prompt as Prompt).answers) ||
+      Object.keys((prompt as Prompt).answers).length === 0
     ) {
       throw new Error(
         `${source} has an invalid question at index ${promptIndex}`,
       );
     }
 
-    const typedPrompt = prompt as Prompt;
-    const answers = typedPrompt.answers.map((answer, answerIndex): Answer => {
-      if (
-        !answer ||
-        typeof answer !== "object" ||
-        typeof answer.label !== "string" ||
-        !isRarityCategory(answer.category) ||
-        typeof answer.points !== "number" ||
-        answer.points !== rarityPoints[answer.category]
-      ) {
-        throw new Error(
-          `${source} has an invalid answer at question ${promptIndex}, index ${answerIndex}`,
-        );
-      }
-      return answer;
-    });
+    const typedPrompt = prompt as StoredPrompt;
+    const answers = Object.entries(typedPrompt.answers).map(
+      ([label, rarity], answerIndex): Answer => {
+        if (!label || !isRarityIndex(rarity)) {
+          throw new Error(
+            `${source} has an invalid answer at question ${promptIndex}, index ${answerIndex}`,
+          );
+        }
+        const category = rarityCategories[rarity];
+        return {
+          label,
+          category,
+          points: rarityPointsByIndex[rarity],
+        };
+      },
+    );
 
-    return { ...typedPrompt, answers };
+    return { question: typedPrompt.question, answers };
   });
 }
 
@@ -74,5 +86,17 @@ export const getQuestionSet = unstable_cache(
   ["question-set"],
   { revalidate: 60, tags: ["question-sets"] },
 );
+
+export function serializeQuestionSet(questionSet: Prompt[]): StoredPrompt[] {
+  return questionSet.map((prompt) => ({
+    question: prompt.question,
+    answers: Object.fromEntries(
+      prompt.answers.map((answer) => [
+        answer.label,
+        rarityCategories.indexOf(answer.category),
+      ]),
+    ),
+  }));
+}
 
 export { parseQuestionSet };

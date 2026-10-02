@@ -1,0 +1,9 @@
+*.csv
+*.json
+resume_data.dat
+alternateNamesV2.zip
+cities5000.zip
+
+!language_from_code.json
+!countryInfo.txt
+!cities_all.csv
